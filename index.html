@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#050e21" />
+    <meta
+      name="description"
+      content="AirDraw Studio by Ayan Mansuri — draw smoothly in the air with your finger on your live camera using on-device MediaPipe hand tracking."
+    />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>AirDraw Studio — Draw in the Air</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23081633'/%3E%3Cpath d='M9 28C13 18 19 11 27 12C33 13 31 21 24 24C19 26 22 30 31 29' fill='none' stroke='%23ffe033' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='29.5' cy='13.5' r='3.5' fill='%23ffe033'/%3E%3C/svg%3E"
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- Live Camera & Canvas Stage -->
+      <main id="stage" class="stage" aria-label="AirDraw Live Canvas">
+        <video
+          id="camera-video"
+          class="camera-video mirrored"
+          playsinline
+          muted
+          autoplay
+          aria-hidden="true"
+        ></video>
+
+        <!-- Persistent Ink Layer -->
+        <canvas id="ink-canvas" class="stage-canvas" aria-label="Drawing surface"></canvas>
+
+        <!-- Live Fingertip Cursor, Progress Ring & Optional Hand Dots -->
+        <canvas id="hud-canvas" class="stage-canvas hud-canvas" aria-hidden="true"></canvas>
+
+        <!-- Subtle Clear Flash Feedback -->
+        <div id="clear-flash" class="clear-flash" aria-hidden="true"></div>
+      </main>
+
+      <!-- Live Studio HUD (visible once active) -->
+      <div id="studio-hud" class="studio-hud is-hidden" aria-live="polite">
+        <!-- Top Status Bar -->
+        <header class="hud-top">
+          <div id="status-pill" class="status-pill" role="status">
+            <span id="status-dot" class="status-dot"></span>
+            <span id="status-text">Initializing</span>
+          </div>
+
+          <div class="hud-top-right">
+            <div id="fps-pill" class="telemetry-pill" aria-label="Frames per second">
+              <span id="fps-value">--</span>
+              <span class="telemetry-unit">fps</span>
+            </div>
+            <button
+              id="btn-exit"
+              type="button"
+              class="mini-btn"
+              aria-label="Stop camera and return to start"
+              title="Stop camera"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Contextual Hint Stack (No Hand / Low Light / Paused / Clearing) -->
+        <div class="hint-stack" aria-live="polite">
+          <div id="hint-low-light" class="hint-pill hint-amber is-hidden">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+              />
+            </svg>
+            <span>Low light — move near a lamp or window</span>
+          </div>
+
+          <div id="hint-no-hand" class="hint-pill hint-blue is-hidden">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M18 11V6a2 2 0 0 0-4 0v4M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"
+              />
+              <path
+                d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"
+              />
+            </svg>
+            <span>No hand detected — hold your hand in view</span>
+          </div>
+
+          <div id="hint-paused" class="hint-pill hint-yellow is-hidden">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16" rx="1" />
+              <rect x="14" y="4" width="4" height="16" rx="1" />
+            </svg>
+            <span id="hint-paused-text">Paused — open hand to resume</span>
+          </div>
+
+          <div id="hint-clear" class="hint-pill hint-danger is-hidden">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
+            </svg>
+            <span>Hold open palm steady to clear…</span>
+          </div>
+
+          <div id="hint-toast" class="hint-pill hint-toast is-hidden">
+            <span id="hint-toast-text">Cleared</span>
+          </div>
+        </div>
+
+        <!-- Bottom Air-Button Dock (1s fingertip dwell OR tap) -->
+        <nav class="air-dock" aria-label="Drawing controls">
+          <button
+            id="btn-undo"
+            type="button"
+            class="air-btn"
+            data-air-action="undo"
+            aria-label="Undo last stroke"
+            disabled
+          >
+            <svg class="progress-ring" viewBox="0 0 76 76" aria-hidden="true">
+              <circle class="ring-track" cx="38" cy="38" r="34" />
+              <circle class="ring-fill" cx="38" cy="38" r="34" />
+            </svg>
+            <span class="air-btn-inner">
+              <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 14L4 9l5-5" />
+                <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+              </svg>
+              <span class="btn-label">Undo</span>
+            </span>
+          </button>
+
+          <button
+            id="btn-clear"
+            type="button"
+            class="air-btn air-btn-clear"
+            data-air-action="clear"
+            aria-label="Clear canvas"
+          >
+            <svg class="progress-ring" viewBox="0 0 76 76" aria-hidden="true">
+              <circle class="ring-track" cx="38" cy="38" r="34" />
+              <circle class="ring-fill" cx="38" cy="38" r="34" />
+            </svg>
+            <span class="air-btn-inner">
+              <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 6h18" />
+                <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+              </svg>
+              <span class="btn-label">Clear</span>
+            </span>
+          </button>
+
+          <button
+            id="btn-pause"
+            type="button"
+            class="air-btn"
+            data-air-action="pause"
+            aria-pressed="false"
+            aria-label="Pause drawing"
+          >
+            <svg class="progress-ring" viewBox="0 0 76 76" aria-hidden="true">
+              <circle class="ring-track" cx="38" cy="38" r="34" />
+              <circle class="ring-fill" cx="38" cy="38" r="34" />
+            </svg>
+            <span class="air-btn-inner">
+              <svg id="pause-icon" class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="6" y="4" width="4" height="16" rx="1" />
+                <rect x="14" y="4" width="4" height="16" rx="1" />
+              </svg>
+              <svg
+                id="play-icon"
+                class="btn-icon is-hidden"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <polygon points="6 4 20 12 6 20 6 4" />
+              </svg>
+              <span id="pause-label" class="btn-label">Pause</span>
+            </span>
+          </button>
+
+          <button
+            id="btn-skeleton"
+            type="button"
+            class="air-btn"
+            data-air-action="skeleton"
+            aria-pressed="true"
+            aria-label="Toggle hand landmarks"
+          >
+            <svg class="progress-ring" viewBox="0 0 76 76" aria-hidden="true">
+              <circle class="ring-track" cx="38" cy="38" r="34" />
+              <circle class="ring-fill" cx="38" cy="38" r="34" />
+            </svg>
+            <span class="air-btn-inner">
+              <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="5" r="2.2" />
+                <circle cx="6" cy="14" r="2.2" />
+                <circle cx="18" cy="14" r="2.2" />
+                <circle cx="12" cy="19" r="2.2" />
+                <path d="M12 7.2v9.6M7.7 12.6l2.9-5.4M16.3 12.6l-2.9-5.4" />
+              </svg>
+              <span class="btn-label">Dots</span>
+            </span>
+          </button>
+
+          <button
+            id="btn-guide"
+            type="button"
+            class="air-btn"
+            data-air-action="guide"
+            aria-label="Open gesture guide"
+          >
+            <svg class="progress-ring" viewBox="0 0 76 76" aria-hidden="true">
+              <circle class="ring-track" cx="38" cy="38" r="34" />
+              <circle class="ring-fill" cx="38" cy="38" r="34" />
+            </svg>
+            <span class="air-btn-inner">
+              <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.8-2.5 2.2-2.5 4" />
+                <circle cx="12" cy="17.2" r="0.8" fill="currentColor" stroke="none" />
+              </svg>
+              <span class="btn-label">Guide</span>
+            </span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Start Screen Overlay -->
+      <section id="start-screen" class="overlay start-screen" aria-labelledby="app-title">
+        <div class="start-card">
+          <div class="brand-row">
+            <div class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 40 40">
+                <path
+                  d="M9 28C13 18 19 11 27 12C33 13 31 21 24 24C19 26 22 30 31 29"
+                  fill="none"
+                  stroke="#ffe033"
+                  stroke-width="3.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <circle cx="29.5" cy="13.5" r="3.4" fill="#ffe033" />
+              </svg>
+            </div>
+            <div>
+              <h1 id="app-title" class="brand-title">AirDraw Studio</h1>
+              <p class="brand-author">by Ayan Mansuri</p>
+            </div>
+          </div>
+
+          <p class="lead-copy">
+            Draw in the air with your fingertip right on your live camera. Smooth, private, and built for mobile.
+          </p>
+
+          <!-- Short Gesture Tutorial (Strictly 3 gestures) -->
+          <div class="tutorial-grid" role="list" aria-label="Hand gesture controls">
+            <div class="tutorial-item" role="listitem">
+              <div class="gesture-badge" aria-hidden="true">
+                <svg viewBox="0 0 32 32">
+                  <path d="M12 24v-8a2 2 0 0 1 4 0v2" />
+                  <path d="M16 14l4-5a2 2 0 0 1 3 2.5l-4 5.5" />
+                  <circle cx="14.5" cy="10.5" r="3.5" class="accent-fill" />
+                </svg>
+              </div>
+              <div class="tutorial-copy">
+                <strong>Pinch</strong>
+                <span>Draw smooth lines</span>
+              </div>
+            </div>
+
+            <div class="tutorial-item" role="listitem">
+              <div class="gesture-badge" aria-hidden="true">
+                <svg viewBox="0 0 32 32">
+                  <path d="M10 16V9a1.5 1.5 0 0 1 3 0v6" />
+                  <path d="M13 15V6.5a1.5 1.5 0 0 1 3 0V15" />
+                  <path d="M16 15V7.5a1.5 1.5 0 0 1 3 0V15" />
+                  <path d="M19 16v-5a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-1a7 7 0 0 1-6.5-4.4L6 18a1.6 1.6 0 0 1 2.9-1.3l1.1 1.6" />
+                </svg>
+              </div>
+              <div class="tutorial-copy">
+                <strong>Open Palm · 1s</strong>
+                <span>Clear the canvas</span>
+              </div>
+            </div>
+
+            <div class="tutorial-item" role="listitem">
+              <div class="gesture-badge" aria-hidden="true">
+                <svg viewBox="0 0 32 32">
+                  <rect x="8" y="13" width="16" height="12" rx="5" />
+                  <path d="M11 13v-2a2 2 0 0 1 4 0v2M15 13v-2.5a2 2 0 0 1 4 0V13M19 13v-1.5a2 2 0 0 1 4 0V15" />
+                  <path d="M8 18h10a2 2 0 0 1 0 4h-4" />
+                </svg>
+              </div>
+              <div class="tutorial-copy">
+                <strong>Fist</strong>
+                <span>Pause drawing</span>
+              </div>
+            </div>
+          </div>
+
+          <p class="air-tip">
+            Other controls are large air buttons — hold your fingertip for <strong>1 second</strong> or simply tap.
+          </p>
+
+          <button id="btn-start" type="button" class="cta-primary">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M23 7l-7 5 7 5V7z" />
+              <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+            </svg>
+            <span>Start Camera</span>
+          </button>
+
+          <button id="btn-touch-preview" type="button" class="cta-ghost">
+            Try touch preview without camera
+          </button>
+
+          <p class="privacy-note">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="5" y="11" width="14" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+            <span>Camera stays on your device · Zero uploads · Stage 1</span>
+          </p>
+        </div>
+      </section>
+
+      <!-- Loading Overlay -->
+      <section
+        id="loading-overlay"
+        class="overlay loading-overlay is-hidden"
+        aria-live="assertive"
+        aria-busy="true"
+      >
+        <div class="loading-card">
+          <div class="spinner-wrap" aria-hidden="true">
+            <div class="spinner-ring"></div>
+            <div class="spinner-dot"></div>
+          </div>
+          <h2 id="loading-title" class="loading-title">Starting AirDraw…</h2>
+          <p id="loading-detail" class="loading-detail">
+            Requesting front camera permission
+          </p>
+          <div class="progress-track" aria-hidden="true">
+            <div id="loading-bar" class="progress-bar"></div>
+          </div>
+          <ol class="step-pills" aria-label="Loading stages">
+            <li id="step-camera" class="step-pill is-active">1. Camera</li>
+            <li id="step-model" class="step-pill">2. Hand AI</li>
+            <li id="step-ready" class="step-pill">3. Ready</li>
+          </ol>
+          <p class="loading-footnote">
+            First load downloads ~8 MB hand model, cached for fast restarts.
+          </p>
+        </div>
+      </section>
+
+      <!-- Error Overlay -->
+      <section id="error-overlay" class="overlay error-overlay is-hidden" role="alertdialog" aria-labelledby="error-title">
+        <div class="error-card">
+          <div class="error-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 8v4M12 16h.01" />
+            </svg>
+          </div>
+          <h2 id="error-title" class="error-title">Camera unavailable</h2>
+          <p id="error-message" class="error-message">
+            We couldn't start your camera.
+          </p>
+          <ul id="error-steps" class="error-steps"></ul>
+          <div class="error-actions">
+            <button id="btn-retry" type="button" class="cta-primary">Try Again</button>
+            <button id="btn-error-touch" type="button" class="cta-secondary">
+              Open Touch Preview
+            </button>
+            <button id="btn-error-home" type="button" class="cta-ghost">Back to Start</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- In-Studio Gesture Guide Modal -->
+      <section id="guide-modal" class="overlay guide-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+        <div class="guide-card">
+          <div class="guide-header">
+            <h2 id="guide-title">Gesture Guide</h2>
+            <button id="btn-close-guide" type="button" class="mini-btn" data-air-action="close-guide" aria-label="Close gesture guide">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="tutorial-grid compact">
+            <div class="tutorial-item">
+              <div class="gesture-badge" aria-hidden="true">
+                <svg viewBox="0 0 32 32">
+                  <path d="M12 24v-8a2 2 0 0 1 4 0v2" />
+                  <path d="M16 14l4-5a2 2 0 0 1 3 2.5l-4 5.5" />
+                  <circle cx="14.5" cy="10.5" r="3.5" class="accent-fill" />
+                </svg>
+              </div>
+              <div class="tutorial-copy">
+                <strong>Pinch = Draw</strong>
+                <span>Touch thumb tip &amp; index tip together to paint smoothly.</span>
+              </div>
+            </div>
+
+            <div class="tutorial-item">
+              <div class="gesture-badge" aria-hidden="true">
+                <svg viewBox="0 0 32 32">
+                  <path d="M10 16V9a1.5 1.5 0 0 1 3 0v6" />
+                  <path d="M13 15V6.5a1.5 1.5 0 0 1 3 0V15" />
+                  <path d="M16 15V7.5a1.5 1.5 0 0 1 3 0V15" />
+                  <path d="M19 16v-5a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-1a7 7 0 0 1-6.5-4.4L6 18a1.6 1.6 0 0 1 2.9-1.3l1.1 1.6" />
+                </svg>
+              </div>
+              <div class="tutorial-copy">
+                <strong>Open Palm (1s) = Clear</strong>
+                <span>Spread all five fingers steady until the ring completes.</span>
+              </div>
+            </div>
+
+            <div class="tutorial-item">
+              <div class="gesture-badge" aria-hidden="true">
+                <svg viewBox="0 0 32 32">
+                  <rect x="8" y="13" width="16" height="12" rx="5" />
+                  <path d="M11 13v-2a2 2 0 0 1 4 0v2M15 13v-2.5a2 2 0 0 1 4 0V13M19 13v-1.5a2 2 0 0 1 4 0V15" />
+                  <path d="M8 18h10a2 2 0 0 1 0 4h-4" />
+                </svg>
+              </div>
+              <div class="tutorial-copy">
+                <strong>Fist = Pause</strong>
+                <span>Close your hand to pause drawing and prevent stray marks.</span>
+              </div>
+            </div>
+          </div>
+
+          <p class="air-tip compact">
+            Tip: Keep your hand about an arm's length away with even light on your palm. You can also draw directly with touch/mouse.
+          </p>
+
+          <button id="btn-guide-gotit" type="button" class="cta-primary">Got it</button>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
