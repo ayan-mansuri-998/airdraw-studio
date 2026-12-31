@@ -65,6 +65,70 @@
               <span id="fps-value">--</span>
               <span class="telemetry-unit">fps</span>
             </div>
+
+            <button
+              id="btn-pause"
+              type="button"
+              class="mini-air-btn"
+              data-air-action="pause"
+              aria-pressed="false"
+              aria-label="Pause drawing"
+              title="Pause"
+            >
+              <svg class="mini-ring" viewBox="0 0 44 44" aria-hidden="true">
+                <circle class="mini-ring-track" cx="22" cy="22" r="19.5" />
+                <circle class="mini-ring-fill" cx="22" cy="22" r="19.5" />
+              </svg>
+              <svg id="pause-icon" class="mini-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="6" y="4" width="4" height="16" rx="1" />
+                <rect x="14" y="4" width="4" height="16" rx="1" />
+              </svg>
+              <svg id="play-icon" class="mini-icon is-hidden" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4" />
+              </svg>
+            </button>
+
+            <button
+              id="btn-skeleton"
+              type="button"
+              class="mini-air-btn"
+              data-air-action="skeleton"
+              aria-pressed="true"
+              aria-label="Toggle hand landmarks"
+              title="Hand dots"
+            >
+              <svg class="mini-ring" viewBox="0 0 44 44" aria-hidden="true">
+                <circle class="mini-ring-track" cx="22" cy="22" r="19.5" />
+                <circle class="mini-ring-fill" cx="22" cy="22" r="19.5" />
+              </svg>
+              <svg class="mini-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="5" r="2.2" />
+                <circle cx="6" cy="14" r="2.2" />
+                <circle cx="18" cy="14" r="2.2" />
+                <circle cx="12" cy="19" r="2.2" />
+                <path d="M12 7.2v9.6M7.7 12.6l2.9-5.4M16.3 12.6l-2.9-5.4" />
+              </svg>
+            </button>
+
+            <button
+              id="btn-guide"
+              type="button"
+              class="mini-air-btn"
+              data-air-action="guide"
+              aria-label="Open gesture guide"
+              title="Guide"
+            >
+              <svg class="mini-ring" viewBox="0 0 44 44" aria-hidden="true">
+                <circle class="mini-ring-track" cx="22" cy="22" r="19.5" />
+                <circle class="mini-ring-fill" cx="22" cy="22" r="19.5" />
+              </svg>
+              <svg class="mini-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.8-2.5 2.2-2.5 4" />
+                <circle cx="12" cy="17.2" r="0.8" fill="currentColor" stroke="none" />
+              </svg>
+            </button>
+
             <button
               id="btn-exit"
               type="button"
@@ -123,124 +187,157 @@
           </div>
         </div>
 
-        <!-- Bottom Air-Button Dock (1s fingertip dwell OR tap) -->
-        <nav class="air-dock" aria-label="Drawing controls">
-          <button
-            id="btn-undo"
-            type="button"
-            class="air-btn"
-            data-air-action="undo"
-            aria-label="Undo last stroke"
-            disabled
+        <!-- Bottom Controls Area (Style Tray + Air Dock) -->
+        <div class="bottom-controls">
+          <!-- Stage 2: Collapsible Style Tray (Colors, Brushes/Textures, Size) -->
+          <section
+            id="style-tray"
+            class="style-tray is-hidden"
+            aria-label="Colors, brushes, textures, and stroke weight"
           >
-            <svg class="progress-ring" viewBox="0 0 76 76" aria-hidden="true">
-              <circle class="ring-track" cx="38" cy="38" r="34" />
-              <circle class="ring-fill" cx="38" cy="38" r="34" />
-            </svg>
-            <span class="air-btn-inner">
-              <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M9 14L4 9l5-5" />
-                <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
-              </svg>
-              <span class="btn-label">Undo</span>
-            </span>
-          </button>
+            <div class="tray-section">
+              <span class="tray-heading">Color</span>
+              <div id="palette-grid" class="palette-grid" role="group" aria-label="Color palette"></div>
+            </div>
 
-          <button
-            id="btn-clear"
-            type="button"
-            class="air-btn air-btn-clear"
-            data-air-action="clear"
-            aria-label="Clear canvas"
-          >
-            <svg class="progress-ring" viewBox="0 0 76 76" aria-hidden="true">
-              <circle class="ring-track" cx="38" cy="38" r="34" />
-              <circle class="ring-fill" cx="38" cy="38" r="34" />
-            </svg>
-            <span class="air-btn-inner">
-              <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M3 6h18" />
-                <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
-                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-              </svg>
-              <span class="btn-label">Clear</span>
-            </span>
-          </button>
+            <div class="tray-section">
+              <span class="tray-heading">Brush &amp; Texture</span>
+              <div id="brush-grid" class="chip-grid" role="group" aria-label="Brush textures"></div>
+            </div>
 
-          <button
-            id="btn-pause"
-            type="button"
-            class="air-btn"
-            data-air-action="pause"
-            aria-pressed="false"
-            aria-label="Pause drawing"
-          >
-            <svg class="progress-ring" viewBox="0 0 76 76" aria-hidden="true">
-              <circle class="ring-track" cx="38" cy="38" r="34" />
-              <circle class="ring-fill" cx="38" cy="38" r="34" />
-            </svg>
-            <span class="air-btn-inner">
-              <svg id="pause-icon" class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="6" y="4" width="4" height="16" rx="1" />
-                <rect x="14" y="4" width="4" height="16" rx="1" />
-              </svg>
-              <svg
-                id="play-icon"
-                class="btn-icon is-hidden"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <polygon points="6 4 20 12 6 20 6 4" />
-              </svg>
-              <span id="pause-label" class="btn-label">Pause</span>
-            </span>
-          </button>
+            <div class="tray-section">
+              <span class="tray-heading">Weight</span>
+              <div id="size-grid" class="size-grid" role="group" aria-label="Stroke thickness"></div>
+            </div>
+          </section>
 
-          <button
-            id="btn-skeleton"
-            type="button"
-            class="air-btn"
-            data-air-action="skeleton"
-            aria-pressed="true"
-            aria-label="Toggle hand landmarks"
-          >
-            <svg class="progress-ring" viewBox="0 0 76 76" aria-hidden="true">
-              <circle class="ring-track" cx="38" cy="38" r="34" />
-              <circle class="ring-fill" cx="38" cy="38" r="34" />
-            </svg>
-            <span class="air-btn-inner">
-              <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="5" r="2.2" />
-                <circle cx="6" cy="14" r="2.2" />
-                <circle cx="18" cy="14" r="2.2" />
-                <circle cx="12" cy="19" r="2.2" />
-                <path d="M12 7.2v9.6M7.7 12.6l2.9-5.4M16.3 12.6l-2.9-5.4" />
+          <!-- Bottom Air-Button Dock (1s fingertip dwell OR tap) -->
+          <nav class="air-dock" aria-label="Drawing controls">
+            <button
+              id="btn-undo"
+              type="button"
+              class="air-btn"
+              data-air-action="undo"
+              aria-label="Undo last stroke"
+              disabled
+            >
+              <svg class="progress-ring" viewBox="0 0 76 76" aria-hidden="true">
+                <circle class="ring-track" cx="38" cy="38" r="34" />
+                <circle class="ring-fill" cx="38" cy="38" r="34" />
               </svg>
-              <span class="btn-label">Dots</span>
-            </span>
-          </button>
+              <span class="air-btn-inner">
+                <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9 14L4 9l5-5" />
+                  <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+                </svg>
+                <span class="btn-label">Undo</span>
+              </span>
+            </button>
 
-          <button
-            id="btn-guide"
-            type="button"
-            class="air-btn"
-            data-air-action="guide"
-            aria-label="Open gesture guide"
-          >
-            <svg class="progress-ring" viewBox="0 0 76 76" aria-hidden="true">
-              <circle class="ring-track" cx="38" cy="38" r="34" />
-              <circle class="ring-fill" cx="38" cy="38" r="34" />
-            </svg>
-            <span class="air-btn-inner">
-              <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.8-2.5 2.2-2.5 4" />
-                <circle cx="12" cy="17.2" r="0.8" fill="currentColor" stroke="none" />
+            <button
+              id="btn-redo"
+              type="button"
+              class="air-btn"
+              data-air-action="redo"
+              aria-label="Redo stroke"
+              disabled
+            >
+              <svg class="progress-ring" viewBox="0 0 76 76" aria-hidden="true">
+                <circle class="ring-track" cx="38" cy="38" r="34" />
+                <circle class="ring-fill" cx="38" cy="38" r="34" />
               </svg>
-              <span class="btn-label">Guide</span>
-            </span>
-          </button>
-        </nav>
+              <span class="air-btn-inner">
+                <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M15 14l5-5-5-5" />
+                  <path d="M4 20v-7a4 4 0 0 1 4-4h12" />
+                </svg>
+                <span class="btn-label">Redo</span>
+              </span>
+            </button>
+
+            <button
+              id="btn-style"
+              type="button"
+              class="air-btn"
+              data-air-action="style"
+              aria-expanded="false"
+              aria-label="Colors and brush textures"
+            >
+              <svg class="progress-ring" viewBox="0 0 76 76" aria-hidden="true">
+                <circle class="ring-track" cx="38" cy="38" r="34" />
+                <circle class="ring-fill" cx="38" cy="38" r="34" />
+              </svg>
+              <span class="air-btn-inner">
+                <span id="style-swatch-dot" class="style-swatch-dot" aria-hidden="true"></span>
+                <span id="style-btn-label" class="btn-label">Neon</span>
+              </span>
+            </button>
+
+            <button
+              id="btn-eraser"
+              type="button"
+              class="air-btn"
+              data-air-action="eraser"
+              aria-pressed="false"
+              aria-label="Toggle eraser"
+            >
+              <svg class="progress-ring" viewBox="0 0 76 76" aria-hidden="true">
+                <circle class="ring-track" cx="38" cy="38" r="34" />
+                <circle class="ring-fill" cx="38" cy="38" r="34" />
+              </svg>
+              <span class="air-btn-inner">
+                <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20 20H7L3 16c-.6-.6-.6-1.5 0-2.1l9.9-9.9c.6-.6 1.5-.6 2.1 0l6 6c.6.6.6 1.5 0 2.1L13 20" />
+                  <path d="M6 11l7 7" />
+                </svg>
+                <span class="btn-label">Erase</span>
+              </span>
+            </button>
+
+            <button
+              id="btn-shapes"
+              type="button"
+              class="air-btn"
+              data-air-action="shapes"
+              aria-pressed="true"
+              aria-label="Toggle auto-correct shapes"
+            >
+              <svg class="progress-ring" viewBox="0 0 76 76" aria-hidden="true">
+                <circle class="ring-track" cx="38" cy="38" r="34" />
+                <circle class="ring-fill" cx="38" cy="38" r="34" />
+              </svg>
+              <span class="air-btn-inner">
+                <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="8.5" cy="9" r="4.2" />
+                  <polygon points="16.5 4.5 21 12.5 12 12.5" />
+                  <rect x="7" y="14.5" width="10" height="6" rx="1" />
+                </svg>
+                <span class="btn-label">Shapes</span>
+              </span>
+            </button>
+
+            <button
+              id="btn-clear"
+              type="button"
+              class="air-btn air-btn-clear"
+              data-air-action="clear"
+              aria-label="Clear canvas"
+            >
+              <svg class="progress-ring" viewBox="0 0 76 76" aria-hidden="true">
+                <circle class="ring-track" cx="38" cy="38" r="34" />
+                <circle class="ring-fill" cx="38" cy="38" r="34" />
+              </svg>
+              <span class="air-btn-inner">
+                <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 6h18" />
+                  <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                </svg>
+                <span class="btn-label">Clear</span>
+              </span>
+            </button>
+          </nav>
+        </div>
       </div>
 
       <!-- Start Screen Overlay -->
@@ -267,7 +364,7 @@
           </div>
 
           <p class="lead-copy">
-            Draw in the air with your fingertip right on your live camera. Smooth, private, and built for mobile.
+            Draw in the air with your fingertip right on your live camera. Now with textured brushes, hard ink, colors, and auto-shapes.
           </p>
 
           <!-- Short Gesture Tutorial (Strictly 3 gestures) -->
@@ -282,7 +379,7 @@
               </div>
               <div class="tutorial-copy">
                 <strong>Pinch</strong>
-                <span>Draw smooth lines</span>
+                <span>Draw smooth lines &amp; auto-shapes</span>
               </div>
             </div>
 
@@ -337,7 +434,7 @@
               <rect x="5" y="11" width="14" height="10" rx="2" />
               <path d="M8 11V7a4 4 0 0 1 8 0v4" />
             </svg>
-            <span>Camera stays on your device · Zero uploads · Stage 1</span>
+            <span>Camera stays on your device · Zero uploads · Stage 2</span>
           </p>
         </div>
       </section>
@@ -400,7 +497,7 @@
       <section id="guide-modal" class="overlay guide-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="guide-title">
         <div class="guide-card">
           <div class="guide-header">
-            <h2 id="guide-title">Gesture Guide</h2>
+            <h2 id="guide-title">Gesture &amp; Brush Guide</h2>
             <button id="btn-close-guide" type="button" class="mini-btn" data-air-action="close-guide" aria-label="Close gesture guide">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M18 6L6 18M6 6l12 12" />
@@ -419,7 +516,7 @@
               </div>
               <div class="tutorial-copy">
                 <strong>Pinch = Draw</strong>
-                <span>Touch thumb tip &amp; index tip together to paint smoothly.</span>
+                <span>Draw with Neon, Hard, Rainbow, Sparkle, Dotted, Chalk, Spray, or Ribbon.</span>
               </div>
             </div>
 
@@ -448,13 +545,13 @@
               </div>
               <div class="tutorial-copy">
                 <strong>Fist = Pause</strong>
-                <span>Close your hand to pause drawing and prevent stray marks.</span>
+                <span>Close your hand to pause. Turn on Shapes to auto-snap circles, rectangles, triangles &amp; hearts.</span>
               </div>
             </div>
           </div>
 
           <p class="air-tip compact">
-            Tip: Keep your hand about an arm's length away with even light on your palm. You can also draw directly with touch/mouse.
+            Hold your fingertip for 1 second over any button, color swatch, brush, or size pill to select it in the air — or just tap.
           </p>
 
           <button id="btn-guide-gotit" type="button" class="cta-primary">Got it</button>
