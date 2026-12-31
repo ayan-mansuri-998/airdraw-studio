@@ -6,24 +6,24 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#050e21" />
+    <meta name="theme-color" content="#02060d" />
     <meta
       name="description"
-      content="AirDraw Studio by Ayan Mansuri — draw smoothly in the air with your finger on your live camera using on-device MediaPipe hand tracking."
+      content="AirDraw Studio — J.A.R.V.I.S. Optics Edition by Ayan Mansuri. Draw in the air on live camera with mid-air radial menu, wrist-twist dial, gesture cycling, voice commands, and auto-shapes."
     />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <title>AirDraw Studio — Draw in the Air</title>
+    <title>AirDraw Studio · J.A.R.V.I.S. Optics</title>
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23081633'/%3E%3Cpath d='M9 28C13 18 19 11 27 12C33 13 31 21 24 24C19 26 22 30 31 29' fill='none' stroke='%23ffe033' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='29.5' cy='13.5' r='3.5' fill='%23ffe033'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23030a16'/%3E%3Ccircle cx='20' cy='20' r='13' fill='none' stroke='%2338e8ff' stroke-width='2' stroke-dasharray='18 6'/%3E%3Ccircle cx='20' cy='20' r='6.5' fill='none' stroke='%23f5b841' stroke-width='2'/%3E%3Ccircle cx='20' cy='20' r='2.8' fill='%2338e8ff'/%3E%3C/svg%3E"
     />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
@@ -41,10 +41,13 @@
           aria-hidden="true"
         ></video>
 
+        <!-- Subtle Optical Vignette & Micro Scanlines -->
+        <div class="hud-vignette" aria-hidden="true"></div>
+
         <!-- Persistent Ink Layer -->
         <canvas id="ink-canvas" class="stage-canvas" aria-label="Drawing surface"></canvas>
 
-        <!-- Live Fingertip Cursor, Progress Ring & Optional Hand Dots -->
+        <!-- Live Reticle, Biometric Skeleton, Radial Wheel & Clear Dial -->
         <canvas id="hud-canvas" class="stage-canvas hud-canvas" aria-hidden="true"></canvas>
 
         <!-- Subtle Clear Flash Feedback -->
@@ -53,6 +56,27 @@
 
       <!-- Live Studio HUD (visible once active) -->
       <div id="studio-hud" class="studio-hud is-hidden" aria-live="polite">
+        <!-- Translucent Stark Corner Frame Brackets (Pure CSS, Zero Canvas Cost) -->
+        <div class="hud-brackets" aria-hidden="true">
+          <span class="bracket bracket-tl"></span>
+          <span class="bracket bracket-tr"></span>
+          <span class="bracket bracket-bl"></span>
+          <span class="bracket bracket-br"></span>
+          <span id="hud-meta-tl" class="hud-meta hud-meta-tl">OPTICS · LIVE</span>
+          <span id="hud-meta-bl" class="hud-meta hud-meta-bl">INK · 00</span>
+          <span id="hud-meta-br" class="hud-meta hud-meta-br">NEON · MED</span>
+        </div>
+
+        <!-- Boot Sequence Banner (auto-dismisses after ~1.2s) -->
+        <div id="boot-banner" class="boot-banner is-hidden" aria-hidden="true">
+          <div class="boot-line"></div>
+          <div class="boot-core">
+            <span class="boot-kicker">MARK III INTERFACE</span>
+            <span id="boot-title" class="boot-title">OPTICS ONLINE</span>
+          </div>
+          <div class="boot-line"></div>
+        </div>
+
         <!-- Top Status Bar -->
         <header class="hud-top">
           <div id="status-pill" class="status-pill" role="status">
@@ -65,6 +89,67 @@
               <span id="fps-value">--</span>
               <span class="telemetry-unit">fps</span>
             </div>
+
+            <button
+              id="btn-voice"
+              type="button"
+              class="mini-air-btn"
+              data-air-action="voice"
+              aria-pressed="false"
+              aria-label="Toggle J.A.R.V.I.S. voice commands"
+              title="Voice commands"
+            >
+              <svg class="mini-ring" viewBox="0 0 44 44" aria-hidden="true">
+                <circle class="mini-ring-track" cx="22" cy="22" r="19.5" />
+                <circle class="mini-ring-fill" cx="22" cy="22" r="19.5" />
+              </svg>
+              <svg class="mini-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="3" width="6" height="11" rx="3" />
+                <path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8" />
+              </svg>
+            </button>
+
+            <button
+              id="btn-sfx"
+              type="button"
+              class="mini-air-btn"
+              data-air-action="sfx"
+              aria-pressed="true"
+              aria-label="Toggle sound effects"
+              title="Sound effects"
+            >
+              <svg class="mini-ring" viewBox="0 0 44 44" aria-hidden="true">
+                <circle class="mini-ring-track" cx="22" cy="22" r="19.5" />
+                <circle class="mini-ring-fill" cx="22" cy="22" r="19.5" />
+              </svg>
+              <svg id="sfx-on-icon" class="mini-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9.5 9.5 0 0 1 0 14" />
+              </svg>
+              <svg id="sfx-off-icon" class="mini-icon is-hidden" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M22 9l-6 6M16 9l6 6" />
+              </svg>
+            </button>
+
+            <button
+              id="btn-radial"
+              type="button"
+              class="mini-air-btn"
+              data-air-action="radial"
+              aria-pressed="false"
+              aria-label="Open holographic radial menu"
+              title="Radial wheel (Peace sign)"
+            >
+              <svg class="mini-ring" viewBox="0 0 44 44" aria-hidden="true">
+                <circle class="mini-ring-track" cx="22" cy="22" r="19.5" />
+                <circle class="mini-ring-fill" cx="22" cy="22" r="19.5" />
+              </svg>
+              <svg class="mini-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5" stroke-dasharray="4 3" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
 
             <button
               id="btn-pause"
@@ -94,8 +179,8 @@
               class="mini-air-btn"
               data-air-action="skeleton"
               aria-pressed="true"
-              aria-label="Toggle hand landmarks"
-              title="Hand dots"
+              aria-label="Toggle biometric hand HUD"
+              title="Biometric skeleton"
             >
               <svg class="mini-ring" viewBox="0 0 44 44" aria-hidden="true">
                 <circle class="mini-ring-track" cx="22" cy="22" r="19.5" />
@@ -115,7 +200,7 @@
               type="button"
               class="mini-air-btn"
               data-air-action="guide"
-              aria-label="Open gesture guide"
+              aria-label="Open gesture and voice guide"
               title="Guide"
             >
               <svg class="mini-ring" viewBox="0 0 44 44" aria-hidden="true">
@@ -134,7 +219,7 @@
               type="button"
               class="mini-btn"
               aria-label="Stop camera and return to start"
-              title="Stop camera"
+              title="Exit"
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M18 6L6 18M6 6l12 12" />
@@ -143,8 +228,13 @@
           </div>
         </header>
 
-        <!-- Contextual Hint Stack (No Hand / Low Light / Paused / Clearing) -->
+        <!-- Contextual Hint Stack (Voice / No Hand / Low Light / Paused / Clearing) -->
         <div class="hint-stack" aria-live="polite">
+          <div id="voice-pill" class="hint-pill hint-voice is-hidden">
+            <span class="voice-wave" aria-hidden="true"></span>
+            <span id="voice-pill-text">VOICE · LISTENING</span>
+          </div>
+
           <div id="hint-low-light" class="hint-pill hint-amber is-hidden">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="4" />
@@ -152,7 +242,7 @@
                 d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
               />
             </svg>
-            <span>Low light — move near a lamp or window</span>
+            <span>LOW LIGHT · Move near a light source</span>
           </div>
 
           <div id="hint-no-hand" class="hint-pill hint-blue is-hidden">
@@ -164,49 +254,49 @@
                 d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"
               />
             </svg>
-            <span>No hand detected — hold your hand in view</span>
+            <span>AWAITING TARGET · Hold hand in view</span>
           </div>
 
-          <div id="hint-paused" class="hint-pill hint-yellow is-hidden">
+          <div id="hint-paused" class="hint-pill hint-gold is-hidden">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <rect x="6" y="4" width="4" height="16" rx="1" />
               <rect x="14" y="4" width="4" height="16" rx="1" />
             </svg>
-            <span id="hint-paused-text">Paused — open hand to resume</span>
+            <span id="hint-paused-text">HOLD · Open hand to resume</span>
           </div>
 
           <div id="hint-clear" class="hint-pill hint-danger is-hidden">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
             </svg>
-            <span>Hold open palm steady to clear…</span>
+            <span>PURGE SEQUENCE · Hold palm steady…</span>
           </div>
 
           <div id="hint-toast" class="hint-pill hint-toast is-hidden">
-            <span id="hint-toast-text">Cleared</span>
+            <span id="hint-toast-text">SYSTEM READY</span>
           </div>
         </div>
 
         <!-- Bottom Controls Area (Style Tray + Air Dock) -->
         <div class="bottom-controls">
-          <!-- Stage 2: Collapsible Style Tray (Colors, Brushes/Textures, Size) -->
+          <!-- Collapsible Style Tray (Colors, Brushes/Textures, Size) -->
           <section
             id="style-tray"
             class="style-tray is-hidden"
             aria-label="Colors, brushes, textures, and stroke weight"
           >
             <div class="tray-section">
-              <span class="tray-heading">Color</span>
+              <span class="tray-heading">Chroma</span>
               <div id="palette-grid" class="palette-grid" role="group" aria-label="Color palette"></div>
             </div>
 
             <div class="tray-section">
-              <span class="tray-heading">Brush &amp; Texture</span>
+              <span class="tray-heading">Emitter · Brush Texture</span>
               <div id="brush-grid" class="chip-grid" role="group" aria-label="Brush textures"></div>
             </div>
 
             <div class="tray-section">
-              <span class="tray-heading">Weight</span>
+              <span class="tray-heading">Beam Weight</span>
               <div id="size-grid" class="size-grid" role="group" aria-label="Stroke thickness"></div>
             </div>
           </section>
@@ -342,33 +432,29 @@
 
       <!-- Start Screen Overlay -->
       <section id="start-screen" class="overlay start-screen" aria-labelledby="app-title">
-        <div class="start-card">
+        <div class="start-card hud-card">
           <div class="brand-row">
             <div class="brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 40 40">
-                <path
-                  d="M9 28C13 18 19 11 27 12C33 13 31 21 24 24C19 26 22 30 31 29"
-                  fill="none"
-                  stroke="#ffe033"
-                  stroke-width="3.4"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-                <circle cx="29.5" cy="13.5" r="3.4" fill="#ffe033" />
+              <svg viewBox="0 0 44 44">
+                <circle cx="22" cy="22" r="17" fill="none" stroke="rgba(56,232,255,0.45)" stroke-width="1.6" stroke-dasharray="14 6" />
+                <circle cx="22" cy="22" r="11" fill="none" stroke="#38e8ff" stroke-width="2.2" />
+                <circle cx="22" cy="22" r="6" fill="none" stroke="#f5b841" stroke-width="2" />
+                <circle cx="22" cy="22" r="2.6" fill="#38e8ff" />
               </svg>
             </div>
             <div>
+              <p class="brand-kicker">MARK III · HOLOGRAPHIC OPTICS</p>
               <h1 id="app-title" class="brand-title">AirDraw Studio</h1>
               <p class="brand-author">by Ayan Mansuri</p>
             </div>
           </div>
 
           <p class="lead-copy">
-            Draw in the air with your fingertip right on your live camera. Now with textured brushes, hard ink, colors, and auto-shapes.
+            Hands-free holographic air canvas with a mid-air radial wheel, wrist-twist dial, gesture cycling, voice commands &amp; auto-shapes.
           </p>
 
-          <!-- Short Gesture Tutorial (Strictly 3 gestures) -->
-          <div class="tutorial-grid" role="list" aria-label="Hand gesture controls">
+          <!-- Core Hands-Free Highlights -->
+          <div class="tutorial-grid" role="list" aria-label="Hands-free controls">
             <div class="tutorial-item" role="listitem">
               <div class="gesture-badge" aria-hidden="true">
                 <svg viewBox="0 0 32 32">
@@ -378,43 +464,41 @@
                 </svg>
               </div>
               <div class="tutorial-copy">
-                <strong>Pinch</strong>
-                <span>Draw smooth lines &amp; auto-shapes</span>
+                <strong>Pinch · Draw &amp; Shapes</strong>
+                <span>Trace lines with 8 emitters or snap auto-shapes</span>
+              </div>
+            </div>
+
+            <div class="tutorial-item" role="listitem">
+              <div class="gesture-badge badge-gold" aria-hidden="true">
+                <svg viewBox="0 0 32 32">
+                  <circle cx="16" cy="16" r="10" stroke-dasharray="5 3" />
+                  <circle cx="16" cy="16" r="4" />
+                  <path d="M16 3v3M16 26v3M3 16h3M26 16h3" />
+                </svg>
+              </div>
+              <div class="tutorial-copy">
+                <strong>Peace ✌️ · Radial Wheel</strong>
+                <span>Switch brushes, colors &amp; tools in mid-air</span>
               </div>
             </div>
 
             <div class="tutorial-item" role="listitem">
               <div class="gesture-badge" aria-hidden="true">
                 <svg viewBox="0 0 32 32">
-                  <path d="M10 16V9a1.5 1.5 0 0 1 3 0v6" />
-                  <path d="M13 15V6.5a1.5 1.5 0 0 1 3 0V15" />
-                  <path d="M16 15V7.5a1.5 1.5 0 0 1 3 0V15" />
-                  <path d="M19 16v-5a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-1a7 7 0 0 1-6.5-4.4L6 18a1.6 1.6 0 0 1 2.9-1.3l1.1 1.6" />
+                  <rect x="12" y="5" width="8" height="13" rx="4" />
+                  <path d="M7 13a9 9 0 0 0 18 0M16 22v5M11 27h10" />
                 </svg>
               </div>
               <div class="tutorial-copy">
-                <strong>Open Palm · 1s</strong>
-                <span>Clear the canvas</span>
-              </div>
-            </div>
-
-            <div class="tutorial-item" role="listitem">
-              <div class="gesture-badge" aria-hidden="true">
-                <svg viewBox="0 0 32 32">
-                  <rect x="8" y="13" width="16" height="12" rx="5" />
-                  <path d="M11 13v-2a2 2 0 0 1 4 0v2M15 13v-2.5a2 2 0 0 1 4 0V13M19 13v-1.5a2 2 0 0 1 4 0V15" />
-                  <path d="M8 18h10a2 2 0 0 1 0 4h-4" />
-                </svg>
-              </div>
-              <div class="tutorial-copy">
-                <strong>Fist</strong>
-                <span>Pause drawing</span>
+                <strong>Voice · Dial · Quick Gestures</strong>
+                <span>Say “Sparkle”, twist 🤙 for size, 3-finger color, 👍/👎 weight</span>
               </div>
             </div>
           </div>
 
           <p class="air-tip">
-            Other controls are large air buttons — hold your fingertip for <strong>1 second</strong> or simply tap.
+            Also keep <strong>Open Palm (1s)</strong> to purge, <strong>Fist</strong> to hold, and bottom dock air buttons.
           </p>
 
           <button id="btn-start" type="button" class="cta-primary">
@@ -422,11 +506,11 @@
               <path d="M23 7l-7 5 7 5V7z" />
               <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
             </svg>
-            <span>Start Camera</span>
+            <span>Initialize Optics</span>
           </button>
 
           <button id="btn-touch-preview" type="button" class="cta-ghost">
-            Try touch preview without camera
+            Launch touch simulator (no camera)
           </button>
 
           <p class="privacy-note">
@@ -434,7 +518,7 @@
               <rect x="5" y="11" width="14" height="10" rx="2" />
               <path d="M8 11V7a4 4 0 0 1 8 0v4" />
             </svg>
-            <span>Camera stays on your device · Zero uploads · Stage 2</span>
+            <span>On-device tracking · Zero uploads · Stage 3 J.A.R.V.I.S.</span>
           </p>
         </div>
       </section>
@@ -446,12 +530,13 @@
         aria-live="assertive"
         aria-busy="true"
       >
-        <div class="loading-card">
+        <div class="loading-card hud-card">
           <div class="spinner-wrap" aria-hidden="true">
             <div class="spinner-ring"></div>
+            <div class="spinner-ring-inner"></div>
             <div class="spinner-dot"></div>
           </div>
-          <h2 id="loading-title" class="loading-title">Starting AirDraw…</h2>
+          <h2 id="loading-title" class="loading-title">Calibrating Optics…</h2>
           <p id="loading-detail" class="loading-detail">
             Requesting front camera permission
           </p>
@@ -459,45 +544,48 @@
             <div id="loading-bar" class="progress-bar"></div>
           </div>
           <ol class="step-pills" aria-label="Loading stages">
-            <li id="step-camera" class="step-pill is-active">1. Camera</li>
-            <li id="step-model" class="step-pill">2. Hand AI</li>
-            <li id="step-ready" class="step-pill">3. Ready</li>
+            <li id="step-camera" class="step-pill is-active">01 · Optics</li>
+            <li id="step-model" class="step-pill">02 · Hand AI</li>
+            <li id="step-ready" class="step-pill">03 · Online</li>
           </ol>
           <p class="loading-footnote">
-            First load downloads ~8 MB hand model, cached for fast restarts.
+            First load caches ~8 MB MediaPipe model for instant restarts.
           </p>
         </div>
       </section>
 
       <!-- Error Overlay -->
       <section id="error-overlay" class="overlay error-overlay is-hidden" role="alertdialog" aria-labelledby="error-title">
-        <div class="error-card">
+        <div class="error-card hud-card">
           <div class="error-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="10" />
               <path d="M12 8v4M12 16h.01" />
             </svg>
           </div>
-          <h2 id="error-title" class="error-title">Camera unavailable</h2>
+          <h2 id="error-title" class="error-title">Optics unavailable</h2>
           <p id="error-message" class="error-message">
             We couldn't start your camera.
           </p>
           <ul id="error-steps" class="error-steps"></ul>
           <div class="error-actions">
-            <button id="btn-retry" type="button" class="cta-primary">Try Again</button>
+            <button id="btn-retry" type="button" class="cta-primary">Reinitialize</button>
             <button id="btn-error-touch" type="button" class="cta-secondary">
-              Open Touch Preview
+              Open Touch Simulator
             </button>
             <button id="btn-error-home" type="button" class="cta-ghost">Back to Start</button>
           </div>
         </div>
       </section>
 
-      <!-- In-Studio Gesture Guide Modal -->
+      <!-- In-Studio Gesture & Voice Command Guide Modal -->
       <section id="guide-modal" class="overlay guide-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="guide-title">
-        <div class="guide-card">
+        <div class="guide-card hud-card">
           <div class="guide-header">
-            <h2 id="guide-title">Gesture &amp; Brush Guide</h2>
+            <div>
+              <p class="brand-kicker">COMMAND REFERENCE</p>
+              <h2 id="guide-title">Hands-Free Protocols</h2>
+            </div>
             <button id="btn-close-guide" type="button" class="mini-btn" data-air-action="close-guide" aria-label="Close gesture guide">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M18 6L6 18M6 6l12 12" />
@@ -505,56 +593,24 @@
             </button>
           </div>
 
-          <div class="tutorial-grid compact">
-            <div class="tutorial-item">
-              <div class="gesture-badge" aria-hidden="true">
-                <svg viewBox="0 0 32 32">
-                  <path d="M12 24v-8a2 2 0 0 1 4 0v2" />
-                  <path d="M16 14l4-5a2 2 0 0 1 3 2.5l-4 5.5" />
-                  <circle cx="14.5" cy="10.5" r="3.5" class="accent-fill" />
-                </svg>
-              </div>
-              <div class="tutorial-copy">
-                <strong>Pinch = Draw</strong>
-                <span>Draw with Neon, Hard, Rainbow, Sparkle, Dotted, Chalk, Spray, or Ribbon.</span>
-              </div>
-            </div>
-
-            <div class="tutorial-item">
-              <div class="gesture-badge" aria-hidden="true">
-                <svg viewBox="0 0 32 32">
-                  <path d="M10 16V9a1.5 1.5 0 0 1 3 0v6" />
-                  <path d="M13 15V6.5a1.5 1.5 0 0 1 3 0V15" />
-                  <path d="M16 15V7.5a1.5 1.5 0 0 1 3 0V15" />
-                  <path d="M19 16v-5a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-1a7 7 0 0 1-6.5-4.4L6 18a1.6 1.6 0 0 1 2.9-1.3l1.1 1.6" />
-                </svg>
-              </div>
-              <div class="tutorial-copy">
-                <strong>Open Palm (1s) = Clear</strong>
-                <span>Spread all five fingers steady until the ring completes.</span>
-              </div>
-            </div>
-
-            <div class="tutorial-item">
-              <div class="gesture-badge" aria-hidden="true">
-                <svg viewBox="0 0 32 32">
-                  <rect x="8" y="13" width="16" height="12" rx="5" />
-                  <path d="M11 13v-2a2 2 0 0 1 4 0v2M15 13v-2.5a2 2 0 0 1 4 0V13M19 13v-1.5a2 2 0 0 1 4 0V15" />
-                  <path d="M8 18h10a2 2 0 0 1 0 4h-4" />
-                </svg>
-              </div>
-              <div class="tutorial-copy">
-                <strong>Fist = Pause</strong>
-                <span>Close your hand to pause. Turn on Shapes to auto-snap circles, rectangles, triangles &amp; hearts.</span>
-              </div>
-            </div>
+          <div class="guide-grid-list">
+            <div class="guide-row"><span class="guide-key">PINCH</span><span class="guide-desc">Draw &amp; auto-snap shapes</span></div>
+            <div class="guide-row"><span class="guide-key key-gold">PEACE ✌️</span><span class="guide-desc">Open mid-air radial wheel (0.48s)</span></div>
+            <div class="guide-row"><span class="guide-key">3 FINGERS</span><span class="guide-desc">Cycle next chroma color (0.55s)</span></div>
+            <div class="guide-row"><span class="guide-key">SHAKA 🤙</span><span class="guide-desc">Twist wrist left/right for beam size dial</span></div>
+            <div class="guide-row"><span class="guide-key">👍 / 👎</span><span class="guide-desc">Step beam weight up / down (0.5s)</span></div>
+            <div class="guide-row"><span class="guide-key">FIST</span><span class="guide-desc">Pause drawing / dismiss radial wheel</span></div>
+            <div class="guide-row"><span class="guide-key key-danger">OPEN PALM</span><span class="guide-desc">Hold 1s to purge canvas</span></div>
           </div>
 
-          <p class="air-tip compact">
-            Hold your fingertip for 1 second over any button, color swatch, brush, or size pill to select it in the air — or just tap.
-          </p>
+          <div class="voice-cheatsheet">
+            <span class="tray-heading">Voice Commands (Tap Mic)</span>
+            <p class="voice-examples">
+              “Neon”, “Hard”, “Rainbow”, “Sparkle”, “Dotted”, “Chalk”, “Spray”, “Ribbon”, “Eraser”, “Cyan”, “Gold”, “Pink”, “Mint”, “Red”, “White”, “Bigger”, “Smaller”, “Undo”, “Redo”, “Clear”, “Menu”, “Pause”, “Resume”
+            </p>
+          </div>
 
-          <button id="btn-guide-gotit" type="button" class="cta-primary">Got it</button>
+          <button id="btn-guide-gotit" type="button" class="cta-primary">Resume Optics</button>
         </div>
       </section>
     </div>
